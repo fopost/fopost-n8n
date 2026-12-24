@@ -1,0 +1,314 @@
+{
+  "name": "Post new Shopify products on every social network with FoPost",
+  "nodes": [
+    {
+      "id": "5e94c8f1-bedd-502c-8286-33a41002092e",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -680,
+        -260
+      ],
+      "parameters": {
+        "content": "## Post new Shopify products on every social network\n\n### How it works\nWhen you add a product in Shopify, this workflow checks that it is active and has a photo. It then reads the social accounts in your FoPost workspace and the current limits of each network, and writes one launch post per account with the product name, price, description, link and photo. FoPost places each post in the next free slot of that account's posting schedule.\n\nMade for shops that add products often and want every new arrival announced everywhere.\n\n### Setup\n1. Install the **FoPost** community node: Settings → Community Nodes → Install → `@fopost/n8n-nodes-fopost`. Docs: https://github.com/fopost/fopost-n8n\n2. Create a FoPost API key at fopost.com → Settings → API Keys and add it as a **FoPost API** credential.\n3. Add a **Shopify** credential (an Admin API access token with `read_products`).\n4. In FoPost, add posting slots under Settings → Posting Schedule. Queued posts need them.\n5. Open **Configure** and set your FoPost workspace ID, store URL and currency symbol.\n\n### Customization\nFilter accounts by `platform` in **Write a post per account** to post on some networks only.\n\n### Limitations\nDraft and archived products are skipped, as are products without a photo. YouTube and Snapchat take video only, so they are left out.",
+        "height": 760,
+        "width": 520
+      }
+    },
+    {
+      "id": "1278c01b-5464-53bc-a9e1-4c068490e77a",
+      "name": "Section: product",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -140
+      ],
+      "parameters": {
+        "content": "## Catch publishable products\nActive products with at least one photo continue.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      }
+    },
+    {
+      "id": "58ff3d65-e68c-555e-8d4f-e85ff1c3ca60",
+      "name": "Section: accounts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        -140
+      ],
+      "parameters": {
+        "content": "## Read accounts and limits\nEvery connected account and the live limits of its network.",
+        "height": 340,
+        "width": 680,
+        "color": 7
+      }
+    },
+    {
+      "id": "c5b0e2e8-0fed-56e3-8a78-2cff84e58489",
+      "name": "Section: post",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        -140
+      ],
+      "parameters": {
+        "content": "## Queue one post per account\nEach text fits its network and carries the product photo where the network takes one.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      }
+    },
+    {
+      "id": "72ec93e3-d592-575d-b2ff-6d912aaa00b0",
+      "name": "New Shopify product",
+      "type": "n8n-nodes-base.shopifyTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ],
+      "parameters": {
+        "authentication": "accessToken",
+        "topic": "products/create"
+      },
+      "webhookId": "2c824ed5-f24f-56e1-a1ab-7744e28c66d1"
+    },
+    {
+      "id": "6b2a73cc-c7f5-52ea-b91b-fcd5826ade76",
+      "name": "Active with a photo",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f614a9a9-9ada-598d-b92a-edd79fe6a6d5",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "active",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "b26e2daa-0459-521d-bbc7-1eea49a784f0",
+              "leftValue": "={{ $json.image?.src }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "123db660-4d18-59cd-84fc-bdcfd33eefb9",
+      "name": "Configure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        40
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "271c9a1a-9c1f-55ba-a810-1d406b337cc0",
+              "name": "workspaceId",
+              "value": "REPLACE_WITH_FOPOST_WORKSPACE_ID",
+              "type": "string"
+            },
+            {
+              "id": "cb939701-28da-5c0e-8ceb-071b1488750c",
+              "name": "storeUrl",
+              "value": "https://yourbrand.com",
+              "type": "string"
+            },
+            {
+              "id": "5e2f897b-9ed1-522d-88af-7e205a3acfdb",
+              "name": "currency",
+              "value": "$",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "b6c7f301-147f-5f13-89c5-196bb93b1968",
+      "name": "Get connected accounts",
+      "type": "@fopost/n8n-nodes-fopost.foPost",
+      "typeVersion": 1,
+      "position": [
+        700,
+        40
+      ],
+      "parameters": {
+        "resource": "account",
+        "operation": "getAll",
+        "workspaceId": "={{ $json.workspaceId }}",
+        "returnAll": true
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "36f66ce0-1738-52d8-a1b7-62fbeb3fda6b",
+      "name": "Get network limits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        40
+      ],
+      "parameters": {
+        "url": "https://api.fopost.com/v1/platforms",
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "75e99373-daf7-54ab-b3b2-cc826ed91558",
+      "name": "Write a post per account",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        40
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Configure').first().json;\n\n// Networks that refuse a post without a picture or a video.\nconst NEEDS_IMAGE = ['instagram', 'instagram-business', 'pinterest', 'tiktok', 'dribbble'];\nconst NEEDS_VIDEO = ['youtube', 'snapchat'];\n\nconst networks = Object.fromEntries(\n  $('Get network limits').first().json.data.map((n) => [n.name, n]),\n);\nconst accounts = $('Get connected accounts')\n  .all()\n  .map((item) => item.json)\n  .filter((account) => account.active !== false && networks[account.platform]);\n\nfunction limitFor(account, media) {\n  const rules = networks[account.platform].constraints;\n  // X takes 25,000 characters from Premium accounts only.\n  if (account.platform === 'twitter') return 280;\n  return media.length > 0 && rules.maxMediaCaptionLength\n    ? rules.maxMediaCaptionLength\n    : rules.maxTextLength;\n}\n\n// YouTube counts bytes, every other network counts characters.\nconst size = (text, account) =>\n  networks[account.platform].constraints.textLengthCountsBytes\n    ? Buffer.byteLength(text)\n    : text.length;\n\nfunction write(product, account, limit) {\n  const price = product.variants?.[0]?.price;\n  const intro = `New in: ${product.title}${price ? ` — ${cfg.currency}${price}` : ''}`;\n  // Links are not clickable in Instagram captions.\n  const link = account.platform.startsWith('instagram')\n    ? 'Shop it from the link in our bio.'\n    : `${cfg.storeUrl}/products/${product.handle}`;\n  let about = (product.body_html || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 600);\n  const post = () => `${intro}${about ? `\\n\\n${about}` : ''}\\n\\n${link}`;\n  while (about && size(post(), account) > limit) {\n    about = about.replace(/…$/, '').split(' ').slice(0, -1).join(' ');\n    if (about) about += '…';\n  }\n  return post();\n}\n\nconst posts = [];\nfor (const { json: product } of $('Active with a photo').all()) {\n  for (const account of accounts) {\n    if (NEEDS_VIDEO.includes(account.platform)) continue;\n    const { constraints } = networks[account.platform];\n    const takesImage =\n      constraints.maxMediaCount > 0 &&\n      constraints.supportedMediaTypes.some((type) => type.startsWith('image'));\n    const mediaUrl = takesImage ? product.image.src : '';\n    posts.push({\n      workspaceId: cfg.workspaceId,\n      accountId: account.id,\n      title: product.title,\n      text: write(product, account, limitFor(account, mediaUrl ? [mediaUrl] : [])),\n      mediaUrl,\n      alt: product.image.alt || product.title,\n    });\n  }\n}\n\nif (posts.length === 0) {\n  throw new Error('No connected FoPost account can take this product');\n}\nreturn posts.map((post) => ({ json: post }));\n"
+      }
+    },
+    {
+      "id": "f6d22bff-8c0d-540f-ba76-99872546d66f",
+      "name": "Add to FoPost queue",
+      "type": "@fopost/n8n-nodes-fopost.foPost",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        40
+      ],
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "workspaceId": "={{ $json.workspaceId }}",
+        "accounts": "={{ [$json.accountId] }}",
+        "text": "={{ $json.text }}",
+        "media": {
+          "item": [
+            {
+              "type": "image",
+              "name": "={{ $json.mediaUrl.split('/').pop().split('?')[0] }}",
+              "url": "={{ $json.mediaUrl }}",
+              "alt": "={{ $json.alt }}"
+            }
+          ]
+        },
+        "additionalFields": {
+          "addToQueue": true,
+          "title": "={{ $json.title }}",
+          "internal_title": "=Product: {{ $json.title }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New Shopify product": {
+      "main": [
+        [
+          {
+            "node": "Active with a photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Active with a photo": {
+      "main": [
+        [
+          {
+            "node": "Configure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure": {
+      "main": [
+        [
+          {
+            "node": "Get connected accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get connected accounts": {
+      "main": [
+        [
+          {
+            "node": "Get network limits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get network limits": {
+      "main": [
+        [
+          {
+            "node": "Write a post per account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write a post per account": {
+      "main": [
+        [
+          {
+            "node": "Add to FoPost queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
