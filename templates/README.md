@@ -6,9 +6,9 @@ instructions as sticky notes on the canvas, uses fictional sample values (`yourb
 
 | File | What it does | Credentials |
 | :--- | :--- | :--- |
-| [`github-release-to-social-drafts.json`](github-release-to-social-drafts.json) | GitHub release → drafts for X, Bluesky and LinkedIn → Slack approval → publish | FoPost, GitHub, Slack |
-| [`blog-rss-to-every-network.json`](blog-rss-to-every-network.json) | New blog article → one post on every active account, placed in the posting queue | FoPost |
-| [`shopify-product-to-instagram-facebook.json`](shopify-product-to-instagram-facebook.json) | New Shopify product → photo post on Instagram and Facebook | FoPost, Shopify |
+| [`github-release-to-social-drafts.json`](github-release-to-social-drafts.json) | GitHub release → a checked draft for every connected account → approve or reword in Slack → publish → delivery report | FoPost, GitHub, Slack |
+| [`blog-rss-to-every-network.json`](blog-rss-to-every-network.json) | New blog article → one post per active account, sized for its network, in the posting queue | FoPost |
+| [`shopify-product-to-every-network.json`](shopify-product-to-every-network.json) | New Shopify product → one photo post per active account, sized for its network, in the posting queue | FoPost, Shopify |
 | [`google-sheet-to-scheduled-posts.json`](google-sheet-to-scheduled-posts.json) | New sheet row → scheduled post with photo at the row's time | FoPost, Google Sheets |
 | [`weekly-analytics-digest-to-slack.json`](weekly-analytics-digest-to-slack.json) | Every Monday → last week's numbers and top posts in Slack | FoPost, Slack |
 | [`inbox-mention-to-slack-alert.json`](inbox-mention-to-slack-alert.json) | New mention of a connected account → alert in Slack | FoPost, Slack |
@@ -21,8 +21,13 @@ instructions as sticky notes on the canvas, uses fictional sample values (`yourb
 3. Follow the yellow note in the top-left corner of the canvas.
 
 Requires `@fopost/n8n-nodes-fopost` 0.2.0 or later: the templates use the Inbox resource, the
-**Add to Queue** option and the inbox trigger events added in 0.2.0. Each one was imported
-and run end to end on n8n 2.47.7 against a stand-in for the FoPost API.
+**Add to Queue** option and the inbox trigger events added in 0.2.0. The release, blog and
+Shopify templates were run end to end on n8n 2.50.20, the other three on 2.47.7, against a
+stand-in for the FoPost API.
+
+The release, blog and Shopify templates read the connected accounts and
+`https://api.fopost.com/v1/platforms`, so a new network works without editing them. The one
+limit they set themselves is 280 characters on X, because only Premium accounts can post more.
 
 ## Checks
 
@@ -41,19 +46,21 @@ The creator portal at <https://creators.n8n.io> drafts the title and description
 workflow itself; the copy below is what to compare it against or paste where the form allows
 edits. Submit the JSON file exactly as committed.
 
-### Turn GitHub releases into approved X, LinkedIn and Bluesky posts with FoPost
+### Announce GitHub releases on every social network with FoPost and Slack approval
 
 **Who it's for:** developer tools, SaaS and open-source teams that announce every release.
 
-**What it does:** When a release is published on GitHub, the workflow turns its release notes
-into one post per network, each trimmed to that network's length limit, and saves them as drafts
-in FoPost. A Slack message shows the team every draft with **Publish** and **Keep as Drafts**
-buttons. Publish sends all drafts live through FoPost; Keep as Drafts leaves them in FoPost for
-editing. Pre-releases and draft releases are skipped.
+**What it does:** When a release is published on GitHub, the workflow reads every social account
+connected to your FoPost workspace and the live limits of each network, writes one draft per
+account from the release notes and has FoPost check it. Slack shows a preview, the drafts that
+are ready, the ones that need a fix and the accounts it skipped. **Publish** sends the ready
+drafts. **Change Wording** asks for new text, rewrites every draft and asks again. After
+publishing, Slack gets the live link for each account, or the reason it did not go out.
 
 **Setup:** install the FoPost community node, add FoPost, GitHub and Slack credentials, pick your
-repository in the trigger and fill in the workspace ID, account IDs and Slack channel in
-**Configure**. Leave an account ID empty to skip that network.
+repository in the trigger and set the workspace ID and Slack channel in **Configure**. Add an
+image URL to reach Instagram, Pinterest, TikTok and Dribbble, and a video URL to reach YouTube
+and Snapchat.
 
 **Categories:** Social Media, Marketing, Engineering.
 
@@ -61,10 +68,11 @@ repository in the trigger and fill in the workspace ID, account IDs and Slack ch
 
 **Who it's for:** content teams, newsletters and agencies that publish often.
 
-**What it does:** Checks your RSS feed every hour. Each new article becomes one short post (title,
-a one-line summary, link and hashtags, kept under 280 characters so it fits every network) on
-every active account in your FoPost workspace. FoPost places each post in the next free slot of
+**What it does:** Checks your RSS feed every hour. Each new article becomes one post per active
+account in your FoPost workspace: the title, as much of the summary as fits that network, the
+link, your hashtags and the article's image. FoPost places each post in the next free slot of
 your posting schedule, so several new articles go out spaced apart instead of all at once.
+YouTube and Snapchat take video only and are left out.
 
 **Setup:** install the FoPost community node, add a FoPost credential, add posting slots in
 FoPost under Settings → Posting Schedule, paste your feed URL and set the workspace ID and
@@ -72,18 +80,19 @@ hashtags in **Configure**.
 
 **Categories:** Social Media, Marketing, Content Creation.
 
-### Post new Shopify products to Instagram and Facebook with FoPost
+### Post new Shopify products on every social network with FoPost
 
 **Who it's for:** online shops that add products often, including dealers and listing sites
 running on Shopify.
 
 **What it does:** When a product is created in Shopify and is active with a photo, the workflow
-writes a launch post with its name, price and link and queues it in FoPost with the main product
-photo for your Instagram and Facebook accounts. Draft products and products without an image are
-skipped.
+writes one launch post per active account in your FoPost workspace, with the name, price,
+description, link and product photo, sized for each network, and queues it in FoPost. Draft
+products and products without a photo are skipped. YouTube and Snapchat take video only and are
+left out.
 
 **Setup:** install the FoPost community node, add FoPost and Shopify credentials, add posting
-slots in FoPost and set the workspace ID, account IDs, store URL and currency in **Configure**.
+slots in FoPost and set the workspace ID, store URL and currency in **Configure**.
 
 **Categories:** Social Media, Marketing, E-commerce.
 

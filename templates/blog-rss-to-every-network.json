@@ -2,53 +2,77 @@
   "name": "Share every new blog post on all your social accounts with FoPost",
   "nodes": [
     {
-      "parameters": {
-        "content": "## Share every new blog post on all your social accounts\n\n### How it works\nThe RSS trigger checks your blog feed every hour. For each new article, the workflow reads the active social accounts in your FoPost workspace and writes one short post with the title, a one-line summary, the link and your hashtags. FoPost places it in the next free slot of your posting schedule, so a batch of new articles goes out spaced across the day instead of all at once.\n\nMade for content teams, newsletters and agencies that publish often and want every article shared everywhere without copy-pasting.\n\n### Setup\n1. Install the **FoPost** community node: Settings → Community Nodes → Install → `@fopost/n8n-nodes-fopost` (tested with 0.2.0). Docs: https://github.com/fopost/fopost-n8n\n2. Create a FoPost API key at fopost.com → Settings → API Keys and add it as a **FoPost API** credential.\n3. In FoPost, add posting slots under Settings → Posting Schedule. Queued posts need them.\n4. Paste your feed URL into **New blog post**.\n5. Open **Configure** and set your FoPost workspace ID and hashtags.\n\n### Customization\nChange **Write the post** to use the full summary on LinkedIn, or filter accounts by `platform` there to post on some networks only.\n\n### Limitations\nOnly articles published after the workflow is activated are shared. Each post stays under 280 characters so it fits every network.",
-        "height": 720,
-        "width": 520
-      },
-      "id": "0c7b0200-c2c8-509d-b590-89e4bc3a420d",
+      "id": "6483f3d3-4877-58e4-a86b-e53999f46baf",
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -680,
         -260
-      ]
+      ],
+      "parameters": {
+        "content": "## Share every new blog post on all your social accounts\n\n### How it works\nThe RSS trigger checks your blog feed every hour. For each new article, the workflow reads the social accounts in your FoPost workspace and the current limits of each network, then writes one post per account: the title, as much of the summary as fits there, the link, your hashtags and the article's image. FoPost places each post in the next free slot of that account's posting schedule.\n\nMade for content teams, newsletters and agencies that want every article shared everywhere without copy-pasting.\n\n### Setup\n1. Install the **FoPost** community node: Settings → Community Nodes → Install → `@fopost/n8n-nodes-fopost`. Docs: https://github.com/fopost/fopost-n8n\n2. Create a FoPost API key at fopost.com → Settings → API Keys and add it as a **FoPost API** credential.\n3. In FoPost, add posting slots under Settings → Posting Schedule. Queued posts need them.\n4. Paste your feed URL into **New blog post**.\n5. Open **Configure** and set your FoPost workspace ID and hashtags.\n\n### Customization\nFilter accounts by `platform` in **Write a post per account** to post on some networks only.\n\n### Limitations\nOnly articles published after activation are shared. YouTube and Snapchat take video only, so they are left out. Instagram, Pinterest, TikTok and Dribbble need an image in the feed.",
+        "height": 760,
+        "width": 520
+      }
     },
     {
-      "parameters": {
-        "content": "## Watch the feed\nOnly articles the trigger has not seen before start a run.",
-        "height": 340,
-        "width": 460,
-        "color": 7
-      },
-      "id": "ee2c6061-4ff4-5c06-a35d-006bb8ec987f",
+      "id": "334b30e8-7b6f-5b6e-a60c-14ea68aacc1e",
       "name": "Section: feed",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -40,
         -140
-      ]
+      ],
+      "parameters": {
+        "content": "## Watch the feed\nOnly articles the trigger has not seen before start a run.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      }
     },
     {
-      "parameters": {
-        "content": "## Queue one post per article\nAll active accounts in the workspace, next free slot in the posting schedule.",
-        "height": 340,
-        "width": 940,
-        "color": 7
-      },
-      "id": "9b941cd7-b8fa-572c-89e6-a97ac28204dd",
-      "name": "Section: post",
+      "id": "6f487517-bb99-5a00-8db2-f0d8af9f3d1b",
+      "name": "Section: accounts",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         440,
         -140
-      ]
+      ],
+      "parameters": {
+        "content": "## Read accounts and limits\nEvery connected account and the live limits of its network.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      }
     },
     {
+      "id": "d8b68a47-831c-5449-8bf4-003140ec2edd",
+      "name": "Section: post",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        -140
+      ],
+      "parameters": {
+        "content": "## Queue one post per account\nEach text fits its network and takes the next free slot.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      }
+    },
+    {
+      "id": "009e5243-7cbb-5bcc-88b9-c579fa691928",
+      "name": "New blog post",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ],
       "parameters": {
         "pollTimes": {
           "item": [
@@ -58,28 +82,28 @@
           ]
         },
         "feedUrl": "https://yourbrand.com/blog/rss.xml"
-      },
-      "id": "7cdbbcbc-3084-53a4-b953-92f10e0801d6",
-      "name": "New blog post",
-      "type": "n8n-nodes-base.rssFeedReadTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        40
-      ]
+      }
     },
     {
+      "id": "9f18630c-ae3c-5c59-b2c1-af89ddd834be",
+      "name": "Configure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        40
+      ],
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "6b27d52e-136b-5853-8d13-216956880e55",
+              "id": "f2f4b55e-8856-502a-9f30-90908b42f23b",
               "name": "workspaceId",
               "value": "REPLACE_WITH_FOPOST_WORKSPACE_ID",
               "type": "string"
             },
             {
-              "id": "ed72d177-1730-5f31-b4a8-45bdaed5b63b",
+              "id": "a9715862-cb09-5c9d-953b-54c94eb34abf",
               "name": "hashtags",
               "value": "#blog #marketing",
               "type": "string"
@@ -88,24 +112,10 @@
         },
         "includeOtherFields": true,
         "options": {}
-      },
-      "id": "82e9e512-77a7-5813-98bb-74e7e53cea5a",
-      "name": "Configure",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        220,
-        40
-      ]
+      }
     },
     {
-      "parameters": {
-        "resource": "account",
-        "operation": "getAll",
-        "workspaceId": "={{ $('Configure').first().json.workspaceId }}",
-        "returnAll": true
-      },
-      "id": "8467189f-8c32-50d1-aec7-605abc4008df",
+      "id": "2a0a59de-01ca-5958-9a2f-ccb09bc9f22d",
       "name": "Get connected accounts",
       "type": "@fopost/n8n-nodes-fopost.foPost",
       "typeVersion": 1,
@@ -113,41 +123,73 @@
         480,
         40
       ],
+      "parameters": {
+        "resource": "account",
+        "operation": "getAll",
+        "workspaceId": "={{ $('Configure').first().json.workspaceId }}",
+        "returnAll": true
+      },
       "executeOnce": true
     },
     {
+      "id": "7a95ef57-463f-5783-bdc0-f324913365c9",
+      "name": "Get network limits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        40
+      ],
       "parameters": {
-        "jsCode": "const cfg = $('Configure').first().json;\nconst accounts = $('Get connected accounts')\n  .all()\n  .map((item) => item.json)\n  .filter((account) => account.active !== false)\n  .map((account) => account.id);\n\nif (accounts.length === 0) {\n  throw new Error('No active accounts in this FoPost workspace');\n}\n\n// Keep every post under 280 characters so it fits on every network.\nreturn $('New blog post').all().map((article) => {\n  const { title, link } = article.json;\n  const tail = `\\n\\n${link}\\n${cfg.hashtags}`.trimEnd();\n  const room = 280 - title.length - tail.length - 2;\n  const summary = (article.json.contentSnippet || '').replace(/\\s+/g, ' ').trim();\n  const line = summary.length > room ? `${summary.slice(0, Math.max(room - 1, 0))}…` : summary;\n  const text = room > 20 && line ? `${title}\\n\\n${line}${tail}` : `${title}${tail}`;\n  return { json: { workspaceId: cfg.workspaceId, accounts, text, title } };\n});\n"
+        "url": "https://api.fopost.com/v1/platforms",
+        "options": {}
       },
-      "id": "bbb66786-e68c-5078-a09d-432e80202e08",
-      "name": "Write the post",
+      "executeOnce": true
+    },
+    {
+      "id": "6590dee3-4e6c-5449-a4e7-8c5ddb2f5d72",
+      "name": "Write a post per account",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
+        960,
         40
-      ]
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Configure').first().json;\n\n// Networks that refuse a post without a picture or a video.\nconst NEEDS_IMAGE = ['instagram', 'instagram-business', 'pinterest', 'tiktok', 'dribbble'];\nconst NEEDS_VIDEO = ['youtube', 'snapchat'];\n\nconst networks = Object.fromEntries(\n  $('Get network limits').first().json.data.map((n) => [n.name, n]),\n);\nconst accounts = $('Get connected accounts')\n  .all()\n  .map((item) => item.json)\n  .filter((account) => account.active !== false && networks[account.platform]);\n\nfunction limitFor(account, media) {\n  const rules = networks[account.platform].constraints;\n  // X takes 25,000 characters from Premium accounts only.\n  if (account.platform === 'twitter') return 280;\n  return media.length > 0 && rules.maxMediaCaptionLength\n    ? rules.maxMediaCaptionLength\n    : rules.maxTextLength;\n}\n\n// YouTube counts bytes, every other network counts characters.\nconst size = (text, account) =>\n  networks[account.platform].constraints.textLengthCountsBytes\n    ? Buffer.byteLength(text)\n    : text.length;\n\nfunction write(article, account, limit) {\n  const tail = `\\n\\n${article.link}${cfg.hashtags ? `\\n${cfg.hashtags}` : ''}`;\n  const fits = (text) => size(`${text}${tail}`, account) <= limit;\n  let title = article.title;\n  while (title.length > 1 && !fits(title)) title = `${title.replace(/…$/, '').slice(0, -1).trimEnd()}…`;\n  let summary = (article.contentSnippet || '').replace(/\\s+/g, ' ').trim().slice(0, 600);\n  while (summary && !fits(`${title}\\n\\n${summary}`)) {\n    summary = summary.replace(/…$/, '').split(' ').slice(0, -1).join(' ');\n    if (summary) summary += '…';\n  }\n  return `${title}${summary ? `\\n\\n${summary}` : ''}${tail}`;\n}\n\nconst posts = [];\nfor (const { json: article } of $('New blog post').all()) {\n  const image =\n    (article.enclosure?.type?.startsWith('image') && article.enclosure.url) ||\n    (article['content:encoded'] || article.content || '').match(/<img[^>]+src=\"(https?:[^\"]+)\"/)?.[1] ||\n    '';\n  for (const account of accounts) {\n    const { constraints } = networks[account.platform];\n    if (NEEDS_VIDEO.includes(account.platform)) continue;\n    if (NEEDS_IMAGE.includes(account.platform) && !image) continue;\n    const takesImage =\n      constraints.maxMediaCount > 0 &&\n      constraints.supportedMediaTypes.some((type) => type.startsWith('image'));\n    const mediaUrl = takesImage ? image : '';\n    posts.push({\n      workspaceId: cfg.workspaceId,\n      accountId: account.id,\n      title: article.title,\n      text: write(article, account, limitFor(account, mediaUrl ? [mediaUrl] : [])),\n      mediaUrl,\n    });\n  }\n}\n\nif (posts.length === 0) {\n  throw new Error('No connected FoPost account can take this article');\n}\nreturn posts.map((post) => ({ json: post }));\n"
+      }
     },
     {
-      "parameters": {
-        "resource": "post",
-        "operation": "create",
-        "workspaceId": "={{ $json.workspaceId }}",
-        "accounts": "={{ $json.accounts }}",
-        "text": "={{ $json.text }}",
-        "additionalFields": {
-          "addToQueue": true,
-          "internal_title": "={{ $json.title }}"
-        }
-      },
-      "id": "a34e9605-5ffe-5ce7-94f8-d3b57a275841",
+      "id": "daa614be-9ed9-5ae0-96fb-526c57bf17be",
       "name": "Add to FoPost queue",
       "type": "@fopost/n8n-nodes-fopost.foPost",
       "typeVersion": 1,
       "position": [
-        960,
+        1180,
         40
-      ]
+      ],
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "workspaceId": "={{ $json.workspaceId }}",
+        "accounts": "={{ [$json.accountId] }}",
+        "text": "={{ $json.text }}",
+        "media": {
+          "item": [
+            {
+              "type": "image",
+              "name": "={{ $json.mediaUrl.split('/').pop() }}",
+              "url": "={{ $json.mediaUrl }}",
+              "alt": "={{ $json.title }}"
+            }
+          ]
+        },
+        "additionalFields": {
+          "addToQueue": true,
+          "title": "={{ $json.title }}",
+          "internal_title": "={{ $json.title }}"
+        }
+      }
     }
   ],
   "connections": {
@@ -177,14 +219,25 @@
       "main": [
         [
           {
-            "node": "Write the post",
+            "node": "Get network limits",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Write the post": {
+    "Get network limits": {
+      "main": [
+        [
+          {
+            "node": "Write a post per account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write a post per account": {
       "main": [
         [
           {

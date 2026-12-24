@@ -1,70 +1,126 @@
 {
-  "name": "Turn GitHub releases into approved X, LinkedIn and Bluesky posts with FoPost",
+  "name": "Announce GitHub releases on every social network with FoPost and Slack approval",
   "nodes": [
     {
-      "parameters": {
-        "content": "## Turn GitHub releases into approved social posts\n\n### How it works\nWhen you publish a release on GitHub, this workflow writes a launch post for X, Bluesky and LinkedIn from the release notes, each sized for its network. It saves them as drafts in FoPost and asks your team in Slack to approve. On **Approve**, FoPost publishes all three drafts. On **Decline**, the drafts stay in FoPost so someone can edit them and publish by hand.\n\nMade for developer tools and open-source teams who want every release announced without writing three posts each time.\n\n### Setup\n1. Install the **FoPost** community node: Settings → Community Nodes → Install → `@fopost/n8n-nodes-fopost` (tested with 0.2.0). Docs: https://github.com/fopost/fopost-n8n\n2. Create a FoPost API key at fopost.com → Settings → API Keys and add it as a **FoPost API** credential.\n3. Add a **GitHub** credential and choose your owner and repository in the trigger.\n4. Add a **Slack** credential.\n5. Open **Configure** and paste your FoPost workspace ID, the account ID for each network (FoPost → Accounts, or the FoPost node's Account → Get Many) and the Slack channel. Leave an account ID empty to skip that network.\n\n### Customization\nEdit the wording in **Write a draft per network**, or add a network by adding one more entry there and an account ID in **Configure**.\n\n### Limitations\nPre-releases and draft releases are skipped. The Slack approval waits up to 7 days.",
-        "height": 760,
-        "width": 520
-      },
-      "id": "a93dab5c-f468-5810-9a12-a92187f715fc",
+      "id": "62bb9793-9155-5bb5-83f5-2a2a8f99ec34",
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -680,
         -260
-      ]
+      ],
+      "parameters": {
+        "content": "## Announce GitHub releases on every social network, with approval in Slack\n\n### How it works\nWhen you publish a release, this workflow reads every social account connected to your FoPost workspace and the current limits of each network. It writes one draft per account from the release notes, sized for that network, saves the drafts in FoPost and checks each one.\n\nSlack then shows a preview with two buttons. **Publish** sends every ready draft. **Change Wording** asks for new text, rewrites all drafts and asks again. After publishing, Slack gets the live links and the reason for anything that did not go out.\n\nMade for developer tools and open-source teams.\n\n### Setup\n1. Install the **FoPost** community node: Settings → Community Nodes → Install → `@fopost/n8n-nodes-fopost`. Docs: https://github.com/fopost/fopost-n8n\n2. Create a FoPost API key at fopost.com → Settings → API Keys and add it as a **FoPost API** credential.\n3. Add a **GitHub** credential and choose your owner and repository in the trigger.\n4. Add a **Slack** credential.\n5. Open **Configure** and set your FoPost workspace ID and Slack channel. Add an image URL to reach Instagram, Pinterest, TikTok and Dribbble, and a video URL to reach YouTube and Snapchat.\n\n### Customization\nEdit the wording in **Write a draft per account**, or filter accounts there by `platform`.\n\n### Limitations\nPre-releases are skipped. Slack waits up to 7 days for an answer; after that the drafts stay in FoPost.",
+        "height": 860,
+        "width": 520
+      }
     },
     {
-      "parameters": {
-        "content": "## Catch the release\nOnly published, non-prerelease releases continue.",
-        "height": 360,
-        "width": 460,
-        "color": 7
-      },
-      "id": "3b93540f-baf8-5106-bec0-778f0c7a46e5",
+      "id": "93dd7502-dbd0-526b-8179-e1e0403677ce",
       "name": "Section: release",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -40,
         -140
-      ]
+      ],
+      "parameters": {
+        "content": "## Catch the release\nOnly published, non-prerelease releases continue.",
+        "height": 360,
+        "width": 460,
+        "color": 7
+      }
     },
     {
-      "parameters": {
-        "content": "## Write and save drafts\nOne post per network, trimmed to its length limit, saved as a FoPost draft.",
-        "height": 360,
-        "width": 700,
-        "color": 7
-      },
-      "id": "0032f9ed-3376-5b23-b92c-bf593902137e",
-      "name": "Section: drafts",
+      "id": "3ab15526-f841-57ba-babe-085e3b52cb84",
+      "name": "Section: accounts",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         440,
         -140
-      ]
+      ],
+      "parameters": {
+        "content": "## Read accounts and limits\nEvery connected account, plus the live text and media limits of each network.",
+        "height": 360,
+        "width": 680,
+        "color": 7
+      }
     },
     {
+      "id": "a1f3ccfa-929f-5b0f-929d-bd9af4b9fae3",
+      "name": "Section: drafts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        -140
+      ],
       "parameters": {
-        "content": "## Approve and publish\nOne Slack message for the whole release. Approve publishes every draft.",
+        "content": "## Write, save and check drafts\nOne draft per account, sized for its network. FoPost checks each one before anyone is asked.",
         "height": 360,
-        "width": 940,
+        "width": 900,
         "color": 7
-      },
-      "id": "87b5cb8e-6234-5624-88c0-f9830753ad8b",
+      }
+    },
+    {
+      "id": "5fadf43c-45ce-5fed-a190-c14d5c2b0839",
       "name": "Section: approval",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1160,
+        2060,
         -140
-      ]
+      ],
+      "parameters": {
+        "content": "## Ask the team\nOne Slack message for the whole release. No answer means nothing is published.",
+        "height": 360,
+        "width": 680,
+        "color": 7
+      }
     },
     {
+      "id": "d585442e-af6d-5076-bcf2-6d4fc2f53ad8",
+      "name": "Section: wording",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        300
+      ],
+      "parameters": {
+        "content": "## Change the wording\nThe reply from Slack replaces the text. Old drafts are deleted and new ones go through the same checks.",
+        "height": 340,
+        "width": 960,
+        "color": 7
+      }
+    },
+    {
+      "id": "e73de9f4-2e11-5e0c-b833-6f102d0fed6c",
+      "name": "Section: publish",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2760,
+        -140
+      ],
+      "parameters": {
+        "content": "## Publish and report\nReady drafts go live, then Slack gets a link or a reason for every account.",
+        "height": 360,
+        "width": 1360,
+        "color": 7
+      }
+    },
+    {
+      "id": "7c59f102-dd95-5b10-ac62-68262da9b288",
+      "name": "GitHub release published",
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ],
       "parameters": {
         "authentication": "accessToken",
         "owner": {
@@ -82,17 +138,17 @@
         ],
         "options": {}
       },
-      "id": "72c6b1f0-05fb-54af-ac92-4eff7b25661c",
-      "name": "GitHub release published",
-      "type": "n8n-nodes-base.githubTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        40
-      ],
-      "webhookId": "7e3cb0ae-2f84-53ad-b9fd-5a51f6574115"
+      "webhookId": "ee97a551-af0a-5c2d-b4d2-de9e82d53a1b"
     },
     {
+      "id": "c250f77f-4029-5330-bbb2-abc2eb2ef01f",
+      "name": "Only published releases",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        40
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -103,7 +159,7 @@
           },
           "conditions": [
             {
-              "id": "e19cfc79-fbf0-5d68-ac2b-7ca07820b48d",
+              "id": "3ca800f2-13fe-5748-868f-f2a5086995fb",
               "leftValue": "={{ $json.body.action }}",
               "rightValue": "published",
               "operator": {
@@ -112,7 +168,7 @@
               }
             },
             {
-              "id": "0efa7b26-aa0e-5749-a54d-4ce109440c5c",
+              "id": "8e24117e-ebff-5d2a-a85d-45f57c27f38a",
               "leftValue": "={{ $json.body.release.prerelease }}",
               "rightValue": "",
               "operator": {
@@ -125,121 +181,199 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "7316a01b-1ca3-5015-97b0-4399407e7fbd",
-      "name": "Only published releases",
-      "type": "n8n-nodes-base.filter",
-      "typeVersion": 2.2,
-      "position": [
-        220,
-        40
-      ]
+      }
     },
     {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "6b27d52e-136b-5853-8d13-216956880e55",
-              "name": "workspaceId",
-              "value": "REPLACE_WITH_FOPOST_WORKSPACE_ID",
-              "type": "string"
-            },
-            {
-              "id": "e4c2ae0f-0c33-5d07-ae42-9c1c77616852",
-              "name": "xAccountId",
-              "value": "REPLACE_WITH_X_ACCOUNT_ID",
-              "type": "string"
-            },
-            {
-              "id": "c66a8b0b-93f8-5b11-a006-354724e8ce4b",
-              "name": "blueskyAccountId",
-              "value": "REPLACE_WITH_BLUESKY_ACCOUNT_ID",
-              "type": "string"
-            },
-            {
-              "id": "68a6358a-78c8-5343-91fb-a45b85c5b6d3",
-              "name": "linkedinAccountId",
-              "value": "REPLACE_WITH_LINKEDIN_ACCOUNT_ID",
-              "type": "string"
-            },
-            {
-              "id": "038261ec-8e8b-56f1-9d3c-b37644825d34",
-              "name": "slackChannel",
-              "value": "#releases",
-              "type": "string"
-            }
-          ]
-        },
-        "includeOtherFields": true,
-        "options": {}
-      },
-      "id": "d4338461-19b6-554f-bd83-ae0bb96db861",
+      "id": "ee387c4b-c27d-514b-93c8-e02fb9b6ea51",
       "name": "Configure",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
         480,
         40
-      ]
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "90cd51d9-1edb-5f26-bb5e-d4acca4a1ff0",
+              "name": "workspaceId",
+              "value": "REPLACE_WITH_FOPOST_WORKSPACE_ID",
+              "type": "string"
+            },
+            {
+              "id": "89dd16cd-245b-5cb2-ae6e-6c570e242577",
+              "name": "slackChannel",
+              "value": "#releases",
+              "type": "string"
+            },
+            {
+              "id": "f6c246ea-a369-5660-baa6-0aadc9788595",
+              "name": "imageUrl",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "1223e73d-3937-552a-ae6f-da1cb40e5e89",
+              "name": "videoUrl",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
     },
     {
+      "id": "4d2e4f4a-c5e8-5b6d-a9f8-54900b393141",
+      "name": "Get connected accounts",
+      "type": "@fopost/n8n-nodes-fopost.foPost",
+      "typeVersion": 1,
+      "position": [
+        700,
+        40
+      ],
       "parameters": {
-        "jsCode": "const { release, repository } = $('GitHub release published').first().json.body;\nconst cfg = $('Configure').first().json;\nconst title = release.name || release.tag_name;\nconst url = release.html_url;\n\n// Release notes as bullet lines: headings dropped, list markers stripped.\nconst notes = (release.body || '')\n  .split('\\n')\n  .filter((line) => !line.trim().startsWith('#'))\n  .map((line) => line.replace(/^[*\\-\\s]+/, '').trim())\n  .filter((line) => line.length > 0);\n\n// Add notes until the next one would push the post past the network limit.\nfunction fit(intro, limit) {\n  let text = intro;\n  for (const note of notes) {\n    const next = `${text}\\n• ${note}`;\n    if (`${next}\\n\\n${url}`.length > limit) break;\n    text = next;\n  }\n  return `${text}\\n\\n${url}`;\n}\n\nconst drafts = [\n  { network: 'X', accountId: cfg.xAccountId, text: fit(`${title} is out.`, 280) },\n  { network: 'Bluesky', accountId: cfg.blueskyAccountId, text: fit(`${title} is out.`, 300) },\n  {\n    network: 'LinkedIn',\n    accountId: cfg.linkedinAccountId,\n    text: fit(`We just shipped ${title} of ${repository.full_name}. What is new:`, 3000),\n  },\n];\n\n// Skip any network whose account ID was left empty or unchanged in Configure.\nreturn drafts\n  .filter((d) => d.accountId && !d.accountId.startsWith('REPLACE_'))\n  .map((d) => ({ json: { ...d, workspaceId: cfg.workspaceId, release: title } }));\n"
+        "resource": "account",
+        "operation": "getAll",
+        "workspaceId": "={{ $json.workspaceId }}",
+        "returnAll": true
+      }
+    },
+    {
+      "id": "f1f54cc8-4abf-56a0-ae53-cc2b08752847",
+      "name": "Get network limits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        40
+      ],
+      "parameters": {
+        "url": "https://api.fopost.com/v1/platforms",
+        "options": {}
       },
-      "id": "ebc07200-dd89-5a4f-a45b-cfe3cbce2fa6",
-      "name": "Write a draft per network",
+      "executeOnce": true
+    },
+    {
+      "id": "bd3ca8f9-2887-508b-8d9a-fbb3b60b6f4c",
+      "name": "Write a draft per account",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
+        1180,
         40
-      ]
+      ],
+      "parameters": {
+        "jsCode": "const { release } = $('GitHub release published').first().json.body;\nconst cfg = $('Configure').first().json;\nconst title = release.name || release.tag_name;\nconst url = release.html_url;\n\n// Networks that refuse a post without a picture or a video.\nconst NEEDS_IMAGE = ['instagram', 'instagram-business', 'pinterest', 'tiktok', 'dribbble'];\nconst NEEDS_VIDEO = ['youtube', 'snapchat'];\n\nconst networks = Object.fromEntries(\n  $('Get network limits').first().json.data.map((n) => [n.name, n]),\n);\nconst accounts = $('Get connected accounts')\n  .all()\n  .map((item) => item.json)\n  .filter((account) => account.active !== false && networks[account.platform]);\n\nfunction limitFor(account, media) {\n  const rules = networks[account.platform].constraints;\n  // X takes 25,000 characters from Premium accounts only.\n  if (account.platform === 'twitter') return 280;\n  return media.length > 0 && rules.maxMediaCaptionLength\n    ? rules.maxMediaCaptionLength\n    : rules.maxTextLength;\n}\n\n// YouTube counts bytes, every other network counts characters.\nconst size = (text, account) =>\n  networks[account.platform].constraints.textLengthCountsBytes\n    ? Buffer.byteLength(text)\n    : text.length;\n\n// Release notes as bullet lines: headings dropped, list markers stripped.\nconst notes = (release.body || '')\n  .split('\\n')\n  .filter((line) => !line.trim().startsWith('#'))\n  .map((line) => line.replace(/^[*\\-\\s]+/, '').trim())\n  .filter((line) => line.length > 0);\n\n// On a second round this is the wording someone sent back from Slack.\nconst wording = $('Ask for new wording').isExecuted\n  ? ($('Ask for new wording').first().json.data?.text ?? '').trim()\n  : '';\n\nfunction write(account, limit) {\n  const fits = (text) => size(`${text}\\n\\n${url}`, account) <= limit;\n  let text = wording || `${title} is out.`;\n  while (text.length > 1 && !fits(text)) text = `${text.replace(/…$/, '').slice(0, -1).trimEnd()}…`;\n  if (!wording) {\n    for (const note of notes) {\n      if (!fits(`${text}\\n• ${note}`)) break;\n      text = `${text}\\n• ${note}`;\n    }\n  }\n  return `${text}\\n\\n${url}`;\n}\n\nconst drafts = [];\nconst skipped = [];\nfor (const account of accounts) {\n  const { displayName, constraints } = networks[account.platform];\n  const label = `${displayName} · ${account.username || account.name}`;\n  const accepts = (kind) => constraints.supportedMediaTypes.some((type) => type.startsWith(kind));\n  const media = [];\n  if (NEEDS_VIDEO.includes(account.platform)) {\n    if (!cfg.videoUrl) {\n      skipped.push(`${label}: needs a video`);\n      continue;\n    }\n    media.push({ type: 'video', url: cfg.videoUrl });\n  } else if (cfg.imageUrl && constraints.maxMediaCount > 0 && accepts('image')) {\n    media.push({ type: 'image', url: cfg.imageUrl });\n  } else if (NEEDS_IMAGE.includes(account.platform)) {\n    skipped.push(`${label}: needs an image`);\n    continue;\n  }\n  drafts.push({\n    label,\n    accountId: account.id,\n    title,\n    text: write(account, limitFor(account, media)),\n    mediaType: media[0]?.type ?? 'image',\n    mediaUrl: media[0]?.url ?? '',\n  });\n}\n\nif (drafts.length === 0) {\n  throw new Error('No connected account can take this release. Connect one in FoPost, or set imageUrl or videoUrl in Configure.');\n}\nreturn drafts.map((draft) => ({ json: { ...draft, workspaceId: cfg.workspaceId, skipped } }));\n"
+      }
     },
     {
+      "id": "357ba12f-bf29-5ea6-9069-351fdafd56c2",
+      "name": "Save draft in FoPost",
+      "type": "@fopost/n8n-nodes-fopost.foPost",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        40
+      ],
       "parameters": {
         "resource": "post",
         "operation": "create",
         "workspaceId": "={{ $json.workspaceId }}",
         "accounts": "={{ [$json.accountId] }}",
         "text": "={{ $json.text }}",
-        "additionalFields": {
-          "internal_title": "={{ $json.release }} — {{ $json.network }}",
-          "status": "draft"
-        }
-      },
-      "id": "d8446db5-6a6b-5b86-87a2-ff26552c29a0",
-      "name": "Save draft in FoPost",
-      "type": "@fopost/n8n-nodes-fopost.foPost",
-      "typeVersion": 1,
-      "position": [
-        960,
-        40
-      ]
-    },
-    {
-      "parameters": {
-        "fieldsToAggregate": {
-          "fieldToAggregate": [
+        "media": {
+          "item": [
             {
-              "fieldToAggregate": "id",
-              "renameField": true,
-              "outputFieldName": "postIds"
+              "type": "={{ $json.mediaType }}",
+              "name": "={{ $json.mediaUrl.split('/').pop() }}",
+              "url": "={{ $json.mediaUrl }}",
+              "alt": "={{ $json.title }}"
             }
           ]
         },
-        "options": {}
+        "additionalFields": {
+          "title": "={{ $json.title }}",
+          "internal_title": "={{ $json.title }} — {{ $json.label }}",
+          "status": "draft"
+        }
       },
-      "id": "e2ece86f-2bfd-5c4d-9f90-3ee92ec09f69",
-      "name": "Collect draft IDs",
-      "type": "n8n-nodes-base.aggregate",
-      "typeVersion": 1,
-      "position": [
-        1200,
-        40
-      ]
+      "onError": "continueRegularOutput"
     },
     {
+      "id": "eec3a79a-47aa-5b7f-a34a-c7e550d14230",
+      "name": "Check each draft",
+      "type": "@fopost/n8n-nodes-fopost.foPost",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        40
+      ],
+      "parameters": {
+        "resource": "post",
+        "operation": "preflight",
+        "postId": "={{ $json.id }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c792ce25-de29-5b84-a141-6d8b38c8c408",
+      "name": "Summarise the drafts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        40
+      ],
+      "parameters": {
+        "jsCode": "// Sorts the drafts into ready and not ready, and writes one Slack message about them.\nconst drafts = $('Write a draft per account').all().map((item) => item.json);\nconst saved = $('Save draft in FoPost').all().map((item) => item.json);\nconst checks = $('Check each draft').all().map((item) => item.json);\n\nconst ready = [];\nconst problems = [];\ndrafts.forEach((draft, i) => {\n  const issues = saved[i].error\n    ? [saved[i].error]\n    : checks[i].error\n      ? [checks[i].error]\n      : (checks[i].accounts ?? []).flatMap((account) => account.issues ?? []);\n  if (issues.length > 0) problems.push(`${draft.label}: ${issues.join(' ')}`);\n  else ready.push({ postId: saved[i].id, label: draft.label, text: draft.text });\n});\n\nconst list = (heading, lines) =>\n  lines.length > 0 ? `\\n\\n*${heading}*\\n${lines.map((line) => `• ${line}`).join('\\n')}` : '';\nconst longest = [...ready].sort((a, b) => b.text.length - a.text.length)[0];\n\nlet text = `*${drafts[0].title}*: ${ready.length} of ${drafts.length} drafts are ready in FoPost.`;\nif (longest) text += `\\n\\n*Preview, ${longest.label}*\\n${longest.text.slice(0, 700)}`;\ntext += list('Ready to publish', ready.map((draft) => draft.label));\ntext += list('Fix in FoPost first', problems);\ntext += list('Skipped', drafts[0].skipped);\n\n// Slack refuses a message block over 3,000 characters.\nif (text.length > 2700) text = `${text.slice(0, 2700)}…`;\nreturn [\n  {\n    json: {\n      text,\n      postIds: ready.map((draft) => draft.postId),\n      labels: ready.map((draft) => draft.label),\n      savedIds: saved.map((post) => post.id).filter(Boolean),\n    },\n  },\n];\n"
+      }
+    },
+    {
+      "id": "e6d1a96e-01b4-54fb-9693-eadc684481dd",
+      "name": "Any draft ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2100,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "24a5d032-6527-55c5-8e45-c2f445906075",
+              "leftValue": "={{ $json.postIds.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bf69c076-d474-5f7c-b764-a6673dd659f6",
+      "name": "Ask for approval in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2320,
+        40
+      ],
       "parameters": {
         "operation": "sendAndWait",
         "select": "channel",
@@ -248,12 +382,12 @@
           "value": "={{ $('Configure').first().json.slackChannel }}",
           "mode": "name"
         },
-        "message": "={{ $('Write a draft per network').first().json.release }} is out. {{ $json.postIds.length }} drafts are waiting in FoPost:\n\n{{ $('Write a draft per network').all().map(d => '*' + d.json.network + '*\\n' + d.json.text).join('\\n\\n') }}\n\nApprove to publish all of them now.",
+        "message": "={{ $json.text }}\n\nLeave this unanswered and everything stays a draft in FoPost.",
         "approvalOptions": {
           "values": {
             "approvalType": "double",
             "approveLabel": "Publish",
-            "disapproveLabel": "Keep as Drafts"
+            "disapproveLabel": "Change Wording"
           }
         },
         "options": {
@@ -266,17 +400,115 @@
           }
         }
       },
-      "id": "a9cebf17-1edb-5582-9bb2-3e939c0a96eb",
-      "name": "Ask for approval in Slack",
+      "webhookId": "563c2ba8-32aa-596f-9270-6498332917a0"
+    },
+    {
+      "id": "88580a81-5953-5587-a737-9c69f2e8f80d",
+      "name": "Which button?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2540,
+        40
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e27edcdb-1f73-56b4-8b20-1a4775905c19",
+                    "leftValue": "={{ $json.data?.approved === true }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Publish"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4d4fb547-2f9c-51b9-b17d-91f32679d367",
+                    "leftValue": "={{ $json.data?.approved === false }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Change wording"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b2024a73-2fba-5936-87f1-f149b0910a06",
+      "name": "Ask for new wording",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
       "position": [
-        1420,
-        40
+        2320,
+        420
       ],
-      "webhookId": "2ba4ba41-60f0-51b3-9949-d57fc86b826e"
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Configure').first().json.slackChannel }}",
+          "mode": "name"
+        },
+        "message": "Send the text to use instead. The release link is added for you, and each network gets a version that fits.",
+        "responseType": "freeText",
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 7,
+              "resumeUnit": "days"
+            }
+          }
+        }
+      },
+      "webhookId": "26f16c7a-0cf0-5019-b472-b7960deb6147"
     },
     {
+      "id": "887de3b8-f272-5465-81cf-cc42174f7941",
+      "name": "Got new wording?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2100,
+        420
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -287,12 +519,12 @@
           },
           "conditions": [
             {
-              "id": "a3bc12c7-9548-5589-9ca0-cae79350ae6f",
-              "leftValue": "={{ $json.data.approved }}",
+              "id": "aeec308c-1081-5970-bc9c-721c6cb76c77",
+              "leftValue": "={{ $json.data?.text?.trim() }}",
               "rightValue": "",
               "operator": {
-                "type": "boolean",
-                "operation": "true",
+                "type": "string",
+                "operation": "notEmpty",
                 "singleValue": true
               }
             }
@@ -300,43 +532,132 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "815384d7-55af-5e32-840d-75bc508eb29b",
-      "name": "Approved?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1640,
-        40
-      ]
+      }
     },
     {
+      "id": "f96de51b-064b-55b5-8b79-0006ec2455bf",
+      "name": "List replaced drafts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        420
+      ],
       "parameters": {
-        "jsCode": "// One item per draft saved earlier in this run.\nreturn $('Collect draft IDs')\n  .first()\n  .json.postIds.map((postId) => ({ json: { postId } }));\n"
+        "jsCode": "return $('Summarise the drafts')\n  .first()\n  .json.savedIds.map((postId) => ({ json: { postId } }));\n"
+      }
+    },
+    {
+      "id": "976ee0e7-8146-55fd-909d-2aee4573f14c",
+      "name": "Delete replaced drafts",
+      "type": "@fopost/n8n-nodes-fopost.foPost",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        420
+      ],
+      "parameters": {
+        "resource": "post",
+        "operation": "delete",
+        "postId": "={{ $json.postId }}"
       },
-      "id": "edcb3aa6-8d3c-5d0e-a16a-0032f9da26f6",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "ed428c41-0568-5a2f-8990-5a3fcf8e0575",
       "name": "List approved drafts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1860,
-        -20
-      ]
+        2800,
+        40
+      ],
+      "parameters": {
+        "jsCode": "return $('Summarise the drafts')\n  .first()\n  .json.postIds.map((postId) => ({ json: { postId } }));\n"
+      }
     },
     {
+      "id": "f6b552e9-586e-5766-b74b-8581bd22ff24",
+      "name": "Publish in FoPost",
+      "type": "@fopost/n8n-nodes-fopost.foPost",
+      "typeVersion": 1,
+      "position": [
+        3020,
+        40
+      ],
       "parameters": {
         "resource": "post",
         "operation": "publish",
         "postId": "={{ $json.postId }}"
       },
-      "id": "aaad3ca6-ff38-5401-9361-50a38d6cbf62",
-      "name": "Publish in FoPost",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "3e31dfc1-6d1e-5fb8-b7f4-041a05b217da",
+      "name": "Give the networks time",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3240,
+        40
+      ],
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "webhookId": "31ad0f02-7da8-5c59-aa43-96bc47487da3"
+    },
+    {
+      "id": "3592c650-c6cf-525c-8213-e7fb40cf993d",
+      "name": "Read delivery results",
       "type": "@fopost/n8n-nodes-fopost.foPost",
       "typeVersion": 1,
       "position": [
-        2080,
-        -20
-      ]
+        3460,
+        40
+      ],
+      "parameters": {
+        "resource": "post",
+        "operation": "get",
+        "postId": "={{ $('List approved drafts').all()[$itemIndex].json.postId }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "02b42d01-704b-5606-94fd-40ffcd68d20a",
+      "name": "Write the report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3680,
+        40
+      ],
+      "parameters": {
+        "jsCode": "// One line per account: the live link, or why it did not go out.\nconst { labels } = $('Summarise the drafts').first().json;\nconst published = $('Publish in FoPost').all().map((item) => item.json);\nconst lines = $input.all().flatMap((item, i) => {\n  const name = labels[i];\n  const failure = published[i]?.error ?? item.json.error;\n  if (failure) return [`:x: ${name}: ${failure}`];\n  return (item.json.accounts ?? []).map((account) => {\n    if (account.publish_status === 'published') {\n      return account.external_url\n        ? `:white_check_mark: <${account.external_url}|${name}>`\n        : `:white_check_mark: ${name}`;\n    }\n    if (account.publish_status === 'failed') {\n      return `:x: ${name}: ${account.error_message || 'not delivered'}`;\n    }\n    if (account.publish_status === 'awaiting_manual') {\n      return `:hand: ${name}: finish it in the FoPost browser extension`;\n    }\n    return `:hourglass_flowing_sand: ${name}: still sending`;\n  });\n});\nconst text = `*${$('Write a draft per account').first().json.title}*, delivery report:\\n${lines.join('\\n')}`;\nreturn [{ json: { text: text.length > 3900 ? `${text.slice(0, 3900)}…` : text } }];\n"
+      }
+    },
+    {
+      "id": "a95f5e31-452e-5a0c-bfb0-a07eb6991e5e",
+      "name": "Report in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        3900,
+        40
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Configure').first().json.slackChannel }}",
+          "mode": "name"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "webhookId": "7aabf192-2d68-5683-9de2-4e8d59045814"
     }
   ],
   "connections": {
@@ -366,14 +687,36 @@
       "main": [
         [
           {
-            "node": "Write a draft per network",
+            "node": "Get connected accounts",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Write a draft per network": {
+    "Get connected accounts": {
+      "main": [
+        [
+          {
+            "node": "Get network limits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get network limits": {
+      "main": [
+        [
+          {
+            "node": "Write a draft per account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write a draft per account": {
       "main": [
         [
           {
@@ -388,18 +731,47 @@
       "main": [
         [
           {
-            "node": "Collect draft IDs",
+            "node": "Check each draft",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Collect draft IDs": {
+    "Check each draft": {
+      "main": [
+        [
+          {
+            "node": "Summarise the drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarise the drafts": {
+      "main": [
+        [
+          {
+            "node": "Any draft ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any draft ready?": {
       "main": [
         [
           {
             "node": "Ask for approval in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report in Slack",
             "type": "main",
             "index": 0
           }
@@ -410,18 +782,70 @@
       "main": [
         [
           {
-            "node": "Approved?",
+            "node": "Which button?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Approved?": {
+    "Which button?": {
       "main": [
         [
           {
             "node": "List approved drafts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask for new wording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for new wording": {
+      "main": [
+        [
+          {
+            "node": "Got new wording?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Got new wording?": {
+      "main": [
+        [
+          {
+            "node": "List replaced drafts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "List replaced drafts": {
+      "main": [
+        [
+          {
+            "node": "Delete replaced drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete replaced drafts": {
+      "main": [
+        [
+          {
+            "node": "Write a draft per account",
             "type": "main",
             "index": 0
           }
@@ -433,6 +857,50 @@
         [
           {
             "node": "Publish in FoPost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish in FoPost": {
+      "main": [
+        [
+          {
+            "node": "Give the networks time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Give the networks time": {
+      "main": [
+        [
+          {
+            "node": "Read delivery results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read delivery results": {
+      "main": [
+        [
+          {
+            "node": "Write the report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the report": {
+      "main": [
+        [
+          {
+            "node": "Report in Slack",
             "type": "main",
             "index": 0
           }
